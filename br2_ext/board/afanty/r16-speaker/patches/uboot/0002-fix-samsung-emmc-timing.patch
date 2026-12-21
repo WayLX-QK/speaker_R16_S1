@@ -1,0 +1,47 @@
+From 49949f44417c407d095bf8a8fd1a999c7f070594 Mon Sep 17 00:00:00 2001
+From: Developer <developer@afanty-r16.local>
+Date: Thu, 17 Dec 2026 19:08:42 +0000
+Subject: [PATCH] mmc: sunxi: Restrict to legacy timing to prevent Samsung eMMC
+ deadlock
+
+Signed-off-by: Developer <developer@afanty-r16.local>
+---
+ drivers/mmc/sunxi_mmc.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/mmc/sunxi_mmc.c b/drivers/mmc/sunxi_mmc.c
+index 84f4e4c2..ab813449 100644
+--- a/drivers/mmc/sunxi_mmc.c
++++ b/drivers/mmc/sunxi_mmc.c
+@@ -580,11 +580,11 @@ struct mmc *sunxi_mmc_init(int sdc_no)
+ 	    IS_ENABLED(CONFIG_MACH_SUN55I_A523)) && (sdc_no == 2))
+ 		cfg->host_caps = MMC_MODE_8BIT;
+ 
+-	cfg->host_caps |= MMC_MODE_HS_52MHz | MMC_MODE_HS;
++	cfg->host_caps &= ~(MMC_MODE_HS_52MHz | MMC_MODE_HS);
+ 	cfg->b_max = CONFIG_SYS_MMC_MAX_BLK_COUNT;
+ 
+ 	cfg->f_min = 400000;
+-	cfg->f_max = 52000000;
++	cfg->f_max = 26000000;
+ 
+ 	if (mmc_resource_init(sdc_no) != 0)
+ 		return NULL;
+@@ -691,11 +691,13 @@ static int sunxi_mmc_probe(struct udevice *dev)
+ 	cfg->b_max = CONFIG_SYS_MMC_MAX_BLK_COUNT;
+ 
+ 	cfg->f_min = 400000;
+-	cfg->f_max = 52000000;
++	cfg->f_max = 26000000;
+ 
+ 	ret = mmc_of_parse(dev, cfg);
+ 	if (ret)
+ 		return ret;
++	cfg->host_caps &= ~(MMC_MODE_HS_52MHz | MMC_MODE_HS);
++	cfg->f_max = 26000000;
+ 
+ 	priv->reg = dev_read_addr_ptr(dev);
+ 
+-- 
+2.47.3
+

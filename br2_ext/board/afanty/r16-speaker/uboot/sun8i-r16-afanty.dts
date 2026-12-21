@@ -12,6 +12,7 @@
 		i2c1 = &i2c1;
 		i2c2 = &i2c2;
 		serial0 = &uart0;
+		mmc0 = &mmc2;
 	};
 
 	chosen {
@@ -20,14 +21,15 @@
 };
 
 &mmc0 {
-        status = "disabled";
+	status = "disabled";
 };
 
 &mmc2 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&mmc2_8bit_pins>;
 	vmmc-supply = <&reg_dcdc1>;
-	bus-width = <8>;
+	bus-width = <4>;
+	max-frequency = <26000000>;
 	non-removable;
 	cap-mmc-hw-reset;
 	status = "okay";
@@ -82,11 +84,15 @@
 
 &uart0 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&uart0_pf_pins>;
+	pinctrl-0 = <&uart0_pb_pins>;
 	status = "okay";
 };
 
 &usb_otg {
-	dr_mode = "otg";
+	dr_mode = "peripheral";
+	status = "okay";
+};
+
+&usbphy {
 	status = "okay";
 };

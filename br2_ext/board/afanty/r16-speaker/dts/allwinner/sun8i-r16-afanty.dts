@@ -29,7 +29,7 @@
 		regulator-always-on;
 	};
 
-	/* TAS5717 功放输出级供电占位（由系统主电源直供） */
+	/* TAS5717 功放输出级供电占位（由系统 12V 直供） */
 	reg_amp_pvdd: regulator-amp-pvdd {
 		compatible = "regulator-fixed";
 		regulator-name = "amp-pvdd";
@@ -60,7 +60,6 @@
 		};
 	};
 
-	/* 补全 sun8i-a33.dtsi 缺失的外置 I2S0 / I2S1 控制器节点 */
 	soc {
 		i2s0: i2s@1c22000 {
 			#sound-dai-cells = <0>;
@@ -89,7 +88,7 @@
 			dma-names = "rx", "tx";
 			pinctrl-names = "default";
 			pinctrl-0 = <&i2s1_pins>;
-			status = "disabled"; /* Stage 2.3 验证 CX20810 录音时开启并挂 DAI */
+			status = "disabled";
 		};
 	};
 };
@@ -107,7 +106,7 @@
 
 	opp-1200000000 {
 		opp-hz = /bits/ 64 <1200000000>;
-		opp-microvolt = <1380000>; /* FEX LV3_volt = 1380mV */
+		opp-microvolt = <1380000>;
 		clock-latency-ns = <244144>;
 	};
 };
@@ -123,13 +122,11 @@
 		function = "i2s1";
 	};
 
-	/* 仅启用 PH6/PH7，避开用于 FPGA_RESET 的 PH8 */
 	uart3_ph_pins: uart3-ph-pins {
 		pins = "PH6", "PH7";
 		function = "uart3";
 	};
 
-	/* 隐藏复位脚上电默认释放为高电平，确保 STM8/FPGA/DSP/ADC 就绪 */
 	stm8-rst-hog {
 		gpio-hog;
 		gpios = <3 12 GPIO_ACTIVE_HIGH>; /* PD12: afanty_mcu reset */
@@ -139,7 +136,7 @@
 
 	stm8-boot-hog {
 		gpio-hog;
-		gpios = <3 13 GPIO_ACTIVE_HIGH>; /* PD13: afanty_mcu boot (1=正常, 0=升级) */
+		gpios = <3 13 GPIO_ACTIVE_HIGH>; /* PD13: afanty_mcu boot */
 		output-high;
 		line-name = "stm8-boot";
 	};
@@ -190,7 +187,6 @@
 	status = "okay";
 };
 
-/* 严禁开启 mmc0，避免与 uart0_pf_pins (PF2/PF4) 冲突 */
 &mmc0 {
 	status = "disabled";
 };
@@ -209,7 +205,7 @@
 		reg = <1>;
 		compatible = "brcm,bcm4329-fmac";
 		interrupt-parent = <&r_pio>;
-		interrupts = <0 7 IRQ_TYPE_LEVEL_HIGH>; /* PL07: wl_host_wake */
+		interrupts = <0 7 IRQ_TYPE_LEVEL_HIGH>; /* PL07 */
 		interrupt-names = "host-wake";
 	};
 };
@@ -219,7 +215,7 @@
 	pinctrl-0 = <&mmc2_8bit_pins>;
 	vmmc-supply = <&reg_dcdc1>;
 	vqmmc-supply = <&reg_dcdc1>;
-	bus-width = <4>;           /* 初期稳健启动；实测稳定后改 8 + 高速模式 */
+	bus-width = <4>;
 	max-frequency = <26000000>;
 	non-removable;
 	cap-mmc-hw-reset;
@@ -245,7 +241,6 @@
 	status = "okay";
 };
 
-/* 无锂电池音箱必须禁用，防止 NTC 悬空触发过温关机 */
 &battery_power_supply {
 	status = "disabled";
 };
@@ -325,9 +320,10 @@
 	status = "okay";
 };
 
+/* 核心修正：绑定真实的 PB0/PB1 串口！ */
 &uart0 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&uart0_pf_pins>;
+	pinctrl-0 = <&uart0_pb_pins>;
 	status = "okay";
 };
 
@@ -364,8 +360,8 @@
 	status = "okay";
 };
 
+/* 核心修正：严禁绑定 PB0 为 id_det，保持纯净 status = "okay" */
 &usbphy {
-	usb0_id_det-gpios = <&pio 1 0 GPIO_ACTIVE_HIGH>; /* PB00 */
 	usb0_vbus_power-supply = <&usb_power_supply>;
 	usb0_vbus-supply = <&reg_drivevbus>;
 	usb1_vbus-supply = <&reg_vcc5v0>;

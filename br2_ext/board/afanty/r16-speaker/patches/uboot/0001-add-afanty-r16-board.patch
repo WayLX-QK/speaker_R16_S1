@@ -1,34 +1,35 @@
-From 1000000000000000000000000000000000000001 Mon Sep 17 00:00:00 2001
+From 71c92a21170582318350b2ecac7cd6157234b83b Mon Sep 17 00:00:00 2001
 From: Developer <developer@afanty-r16.local>
-Date: Wed, 16 Dec 2026 00:00:00 +0000
+Date: Thu, 17 Dec 2026 20:15:18 +0000
 Subject: [PATCH] sunxi: Add support for Afanty R16 Smart Speaker board
 
 Signed-off-by: Developer <developer@afanty-r16.local>
 ---
  arch/arm/dts/Makefile             |  1 +
- arch/arm/dts/sun8i-r16-afanty.dts | 95 +++++++++++++++++++++++++++++++
- configs/afanty_r16_defconfig      | 37 ++++++++++++
- 3 files changed, 133 insertions(+)
+ arch/arm/dts/sun8i-r16-afanty.dts | 98 +++++++++++++++++++++++++++++++
+ configs/afanty_r16_defconfig      | 44 ++++++++++++++
+ 3 files changed, 143 insertions(+)
  create mode 100644 arch/arm/dts/sun8i-r16-afanty.dts
  create mode 100644 configs/afanty_r16_defconfig
 
 diff --git a/arch/arm/dts/Makefile b/arch/arm/dts/Makefile
-index 3150a68..e68a442 100644
+index 37d3b6fd..ddd480f8 100644
 --- a/arch/arm/dts/Makefile
 +++ b/arch/arm/dts/Makefile
-@@ -600,6 +600,7 @@ dtb-$(CONFIG_MACH_SUN8I_A33) += \
+@@ -578,6 +578,7 @@ dtb-$(CONFIG_MACH_SUN8I_A33) += \
  	sun8i-a33-olinuxino.dtb \
  	sun8i-a33-q8-tablet.dtb \
  	sun8i-a33-sinlinx-sina33.dtb \
 +	sun8i-r16-afanty.dtb \
  	sun8i-r16-bananapi-m2m.dtb \
- 	sun8i-r16-nintendo-nes-classic-edition.dtb \
- 	sun8i-r16-parrot.dtb
+ 	sun8i-r16-nintendo-nes-classic.dtb \
+ 	sun8i-r16-nintendo-super-nes-classic.dtb \
 diff --git a/arch/arm/dts/sun8i-r16-afanty.dts b/arch/arm/dts/sun8i-r16-afanty.dts
 new file mode 100644
+index 00000000..a9189c70
 --- /dev/null
 +++ b/arch/arm/dts/sun8i-r16-afanty.dts
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,98 @@
 +// SPDX-License-Identifier: GPL-2.0+
 +/dts-v1/;
 +#include "sun8i-a33.dtsi"
@@ -43,6 +44,7 @@ new file mode 100644
 +		i2c1 = &i2c1;
 +		i2c2 = &i2c2;
 +		serial0 = &uart0;
++		mmc0 = &mmc2;
 +	};
 +
 +	chosen {
@@ -51,14 +53,15 @@ new file mode 100644
 +};
 +
 +&mmc0 {
-+        status = "disabled";
++	status = "disabled";
 +};
 +
 +&mmc2 {
 +	pinctrl-names = "default";
 +	pinctrl-0 = <&mmc2_8bit_pins>;
 +	vmmc-supply = <&reg_dcdc1>;
-+	bus-width = <8>;
++	bus-width = <4>;
++	max-frequency = <26000000>;
 +	non-removable;
 +	cap-mmc-hw-reset;
 +	status = "okay";
@@ -113,19 +116,24 @@ new file mode 100644
 +
 +&uart0 {
 +	pinctrl-names = "default";
-+	pinctrl-0 = <&uart0_pf_pins>;
++	pinctrl-0 = <&uart0_pb_pins>;
 +	status = "okay";
 +};
 +
 +&usb_otg {
-+	dr_mode = "otg";
++	dr_mode = "peripheral";
++	status = "okay";
++};
++
++&usbphy {
 +	status = "okay";
 +};
 diff --git a/configs/afanty_r16_defconfig b/configs/afanty_r16_defconfig
 new file mode 100644
+index 00000000..19678204
 --- /dev/null
 +++ b/configs/afanty_r16_defconfig
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,44 @@
 +CONFIG_ARM=y
 +CONFIG_ARCH_SUNXI=y
 +CONFIG_DEFAULT_DEVICE_TREE="sun8i-r16-afanty"
@@ -135,10 +143,9 @@ new file mode 100644
 +CONFIG_DRAM_ZQ=15355
 +CONFIG_DRAM_ODT_EN=y
 +CONFIG_MMC_SUNXI_SLOT_EXTRA=2
-+CONFIG_UART0_PORT_F=y
 +# CONFIG_SYS_MALLOC_CLEAR_ON_INIT is not set
 +
-+# AXP223 电源轨（严格对齐原厂 FEX + 补全 DLDO2）
++# AXP223 电源轨严格对齐硬件基准
 +CONFIG_AXP_DCDC1_VOLT=3000
 +CONFIG_AXP_DCDC2_VOLT=1160
 +CONFIG_AXP_DCDC3_VOLT=1260
@@ -151,17 +158,26 @@ new file mode 100644
 +CONFIG_REGULATOR_AXP_DRIVEVBUS=y
 +CONFIG_REGULATOR_AXP_USB_POWER=y
 +
-+# 关闭平板公版 Video/LCD，防止占用 PD18~PD27
++# 彻底关闭平板屏幕驱动，释放 PD 引脚
 +# CONFIG_VIDEO_SUNXI is not set
 +# CONFIG_VIDEO is not set
 +
-+# Stage 2.2 防爆音 + 硬件测试命令（GPIO & I2C 扫描）
++# 启动防爆音与硬件工具
 +CONFIG_USE_PREBOOT=y
 +CONFIG_PREBOOT="gpio clear PE16"
 +CONFIG_CMD_GPIO=y
++CONFIG_CMD_I2C=y
 +CONFIG_DM_I2C=y
 +CONFIG_SYS_I2C_MVTWSI=y
-+CONFIG_CMD_I2C=y
++
++# USB 维护工具
 +CONFIG_USB_MUSB_GADGET=y
++CONFIG_USB_FUNCTION_MASS_STORAGE=y
++CONFIG_CMD_USB_MASS_STORAGE=y
++
++# 标准 Linux 启动
++CONFIG_DISTRO_DEFAULTS=y
++CONFIG_BOOTDELAY=2
 -- 
-2.47.0
+2.47.3
+
