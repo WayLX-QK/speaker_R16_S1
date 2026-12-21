@@ -1,0 +1,25 @@
+#!/bin/sh
+echo "=== 1. Kernel & Memory ==="
+uname -a
+free -m
+
+echo "=== 2. I2C0/1/2 Probe ==="
+for bus in 0 1 2; do
+    [ -e "/dev/i2c-$bus" ] && echo "-- i2c-$bus --" && i2cdetect -y "$bus"
+done
+
+echo "=== 3. GPIO Chips ==="
+gpiodetect
+gpioinfo | grep -E 'stm8|adc|dsp|fpga|PA_MUTE|line' | head -n 30
+
+echo "=== 4. eMMC & Partitions ==="
+ls -l /dev/mmcblk* 2>/dev/null || true
+
+echo "=== 5. Load Modules & Check Audio/Wi-Fi/BT ==="
+for m in brcmfmac hci_uart snd_soc_sun4i_i2s snd_soc_tas571x snd_soc_simple_card; do
+    modprobe "$m" 2>/dev/null || true
+done
+sleep 1
+aplay -l 2>/dev/null || true
+iw dev 2>/dev/null || true
+hciconfig -a 2>/dev/null || true
