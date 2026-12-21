@@ -28,7 +28,7 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&mmc2_8bit_pins>;
 	vmmc-supply = <&reg_dcdc1>;
-	bus-width = <4>;
+	bus-width = <8>;
 	max-frequency = <26000000>;
 	non-removable;
 	cap-mmc-hw-reset;

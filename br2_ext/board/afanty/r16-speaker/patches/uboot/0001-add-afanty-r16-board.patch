@@ -1,14 +1,13 @@
-From 71c92a21170582318350b2ecac7cd6157234b83b Mon Sep 17 00:00:00 2001
+From 6550fe99ae188b989da0503cdf22e0ed013f60f4 Mon Sep 17 00:00:00 2001
 From: Developer <developer@afanty-r16.local>
-Date: Thu, 17 Dec 2026 20:15:18 +0000
+Date: Sun, 20 Dec 2026 17:59:20 +0000
 Subject: [PATCH] sunxi: Add support for Afanty R16 Smart Speaker board
 
-Signed-off-by: Developer <developer@afanty-r16.local>
 ---
  arch/arm/dts/Makefile             |  1 +
  arch/arm/dts/sun8i-r16-afanty.dts | 98 +++++++++++++++++++++++++++++++
- configs/afanty_r16_defconfig      | 44 ++++++++++++++
- 3 files changed, 143 insertions(+)
+ configs/afanty_r16_defconfig      | 49 ++++++++++++++++
+ 3 files changed, 148 insertions(+)
  create mode 100644 arch/arm/dts/sun8i-r16-afanty.dts
  create mode 100644 configs/afanty_r16_defconfig
 
@@ -26,7 +25,7 @@ index 37d3b6fd..ddd480f8 100644
  	sun8i-r16-nintendo-super-nes-classic.dtb \
 diff --git a/arch/arm/dts/sun8i-r16-afanty.dts b/arch/arm/dts/sun8i-r16-afanty.dts
 new file mode 100644
-index 00000000..a9189c70
+index 00000000..bdbc49b9
 --- /dev/null
 +++ b/arch/arm/dts/sun8i-r16-afanty.dts
 @@ -0,0 +1,98 @@
@@ -60,7 +59,7 @@ index 00000000..a9189c70
 +	pinctrl-names = "default";
 +	pinctrl-0 = <&mmc2_8bit_pins>;
 +	vmmc-supply = <&reg_dcdc1>;
-+	bus-width = <4>;
++	bus-width = <8>;
 +	max-frequency = <26000000>;
 +	non-removable;
 +	cap-mmc-hw-reset;
@@ -130,10 +129,10 @@ index 00000000..a9189c70
 +};
 diff --git a/configs/afanty_r16_defconfig b/configs/afanty_r16_defconfig
 new file mode 100644
-index 00000000..19678204
+index 00000000..05e3855d
 --- /dev/null
 +++ b/configs/afanty_r16_defconfig
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,49 @@
 +CONFIG_ARM=y
 +CONFIG_ARCH_SUNXI=y
 +CONFIG_DEFAULT_DEVICE_TREE="sun8i-r16-afanty"
@@ -178,6 +177,11 @@ index 00000000..19678204
 +# 标准 Linux 启动
 +CONFIG_DISTRO_DEFAULTS=y
 +CONFIG_BOOTDELAY=2
++
++# 支持从 eMMC boot0 硬件分区启动，并关闭 FAT env 消除 mmc 0 报错
++CONFIG_SUPPORT_EMMC_BOOT=y
++# CONFIG_ENV_IS_IN_FAT is not set
++CONFIG_ENV_IS_NOWHERE=y
 -- 
 2.47.3
 

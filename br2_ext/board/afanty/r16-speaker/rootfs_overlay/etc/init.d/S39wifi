@@ -1,0 +1,19 @@
+#!/bin/sh
+case "$1" in
+  start)
+    if [ -f /etc/wpa_supplicant.conf ] && [ -d /sys/class/net/wlan0 ]; then
+      ip link set wlan0 up
+      wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
+      # 最多等 5 秒关联完成，让后续 S40network 的 udhcpc 一次拿到 IP
+      i=0
+      while [ "$i" -lt 10 ]; do
+        wpa_cli -i wlan0 status 2>/dev/null | grep -q "wpa_state=COMPLETED" && break
+        usleep 500000
+        i=$((i + 1))
+      done
+    fi
+    ;;
+  stop)
+    killall wpa_supplicant 2>/dev/null || true
+    ;;
+esac

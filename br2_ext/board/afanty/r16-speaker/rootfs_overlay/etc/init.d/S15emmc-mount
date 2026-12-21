@@ -1,0 +1,22 @@
+#!/bin/sh
+case "$1" in
+  start)
+    mkdir -p /boot /data
+    [ -b /dev/mmcblk1p1 ] && mount /dev/mmcblk1p1 /boot 2>/dev/null || true
+    [ -b /dev/mmcblk1p2 ] && mount /dev/mmcblk1p2 /data 2>/dev/null || true
+
+    # 持久化 Dropbear SSH 主机密钥（避免每次重启提示密钥变化）
+    if mountpoint -q /data; then
+      mkdir -p /data/dropbear
+      rm -rf /etc/dropbear
+      ln -s /data/dropbear /etc/dropbear
+    fi
+
+    # 优先从 /data 或 /boot 读取你的私有 Wi-Fi 配置（Git 仓库不存真实密码）
+    if [ -f /data/wpa_supplicant.conf ]; then
+      ln -sf /data/wpa_supplicant.conf /etc/wpa_supplicant.conf
+    elif [ -f /boot/wpa_supplicant.conf ]; then
+      ln -sf /boot/wpa_supplicant.conf /etc/wpa_supplicant.conf
+    fi
+    ;;
+esac
