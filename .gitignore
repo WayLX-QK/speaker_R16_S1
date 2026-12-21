@@ -1,0 +1,18 @@
+/buildroot/
+/upstream/
+/dl/
+/output/
+/.ccache/
+
+# 严防单机出厂数据与签名私钥误提交到公开仓库
+*.key
+*.key.pem
+!*.cert.pem
+br2_ext/**/etc/factory/
+
+*.img
+*.raucb
+*.tar.*
+*.swp
+*~
+.DS_Store
